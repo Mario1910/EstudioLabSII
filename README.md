@@ -1,44 +1,30 @@
 # Sistemas Informáticos Industriales
 
-![UPM](https://img.shields.io/badge/UPM-ETSIDI-red)
-![Curso](https://img.shields.io/badge/Curso-2026--2027-blue)
-![Lenguaje](https://img.shields.io/badge/C-Programming-00599C?logo=c)
-![Linux](https://img.shields.io/badge/Linux-Ubuntu-E95420?logo=ubuntu)
-![Git](https://img.shields.io/badge/Git-Version%20Control-F05032?logo=git)
+# 🎾 JUEGO DE TENIS BÁSICO
+#   Básico
 
-Material docente de la asignatura **Sistemas Informáticos Industriales** de la **Escuela Técnica Superior de Ingeniería y Diseño Industrial (ETSIDI)** de la **Universidad Politécnica de Madrid (UPM)**.
+Un sencillo juego de tenis (Pong clásico) desarrollado para practicar los fundamentos de la programación de videojuegos, manejo de eventos de teclado y animaciones básicas.  
+Cuenta con **dos raquetas** y una **pelota** que rebota, controladas por dos jugadores.
 
 ---
 
-## 📖 Descripción
+## 🕹️ Cómo jugar
 
-Este repositorio contiene el material utilizado en las prácticas de la asignatura **Sistemas Informáticos Industriales**, incluyendo los guiones y el código de inicio.
+- **Jugador 1**
+  - 🔼 `W` → Mover la raqueta hacia arriba  
+  - 🔽 `S` → Mover la raqueta hacia abajo
 
-El objetivo de la asignatura es introducir en el desarrollo de aplicaciones para sistemas informáticos industriales, haciendo especial énfasis en el uso del lenguaje C y del sistema operativo Linux.
+- **Jugador 2**
+  - 🔼 `O` → Mover la raqueta hacia arriba  
+  - 🔽 `L` → Mover la raqueta hacia abajo
 
----
-
-## 📚 Wiki
-
-La documentación detallada de cada una de las prácticas se encuentra en la Wiki del repositorio.
-
-➡️ **Acceso a la Wiki:**  
-https://github.com/raquelcedazo/sistemas-informaticos-industriales/wiki
+El objetivo es evitar que la pelota pase tu raqueta.  
+Cada vez que un jugador falla, el oponente gana un punto.
 
 ---
 
-## 🎓 Profesorado
+## 🚀 Ejecución del juego
 
-Asignatura impartida por el **Departamento de Ingeniería Eléctrica, Electrónica, Automática y Física Aplicada** de la **Universidad Politécnica de Madrid**:
-
-- **Raquel Cedazo** *(coordinadora de las prácticas)*
-- **David Álvarez**
-- **Imanol Izcara**
-
----
-
-## 🤝 Contribuciones
-
-Este repositorio tiene finalidad exclusivamente docente.
-
-Si detectas algún error o tienes alguna sugerencia de mejora, puedes comunicarlo al profesorado de la asignatura.
+1. Se crean las funciones esfera mueve y raqueta mueve. Se actualiza todo el repositorio y se hace el git add, git commit, git push, git tag y git push origin.
+2. 
+   
