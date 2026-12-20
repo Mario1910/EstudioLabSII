@@ -20,7 +20,8 @@ class CMundo
 public:
 	void Init();
 	CMundo();
-	virtual ~CMundo();	
+	virtual ~CMundo();
+	int fd_logger;
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);

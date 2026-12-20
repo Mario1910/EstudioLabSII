@@ -6,9 +6,12 @@
 #include "glut.h"
 
 #include <stdlib.h>
+#include <math.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
+
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -21,7 +24,7 @@ CMundo::CMundo()
 
 CMundo::~CMundo()
 {
-
+  close(fd_logger);
 }
 
 void CMundo::InitGL()
@@ -135,6 +138,9 @@ void CMundo::OnTimer(int value)
 		esfera.velocidad.x=2+2*rand()/(float)RAND_MAX;
 		esfera.velocidad.y=2+2*rand()/(float)RAND_MAX;
 		puntos2++;
+		char cad[200];
+		sprintf(cad, "Jugador 2 marca 1 punto, lleva un total de %d puntos.\n" , puntos2);
+		write(fd_logger, cad, strlen(cad));
 	}
 
 	if(fondo_dcho.Rebota(esfera))
@@ -144,6 +150,13 @@ void CMundo::OnTimer(int value)
 		esfera.velocidad.x=-2-2*rand()/(float)RAND_MAX;
 		esfera.velocidad.y=-2-2*rand()/(float)RAND_MAX;
 		puntos1++;
+		char cad[200];
+		sprintf(cad, "Jugador 1 marca 1 punto, lleva un total de %d puntos.\n" , puntos1);
+		write(fd_logger, cad, strlen(cad));
+	}
+	
+	if (puntos1 >= 3 || puntos2 >= 3) {
+	    exit(0);                           //cuando alguno de los jugadores llegue a 3 puntos, cierra el juego
 	}
 
 }
@@ -165,6 +178,10 @@ void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 void CMundo::Init()
 {
 	Plano p;
+	puntos1 = 0; 
+	puntos2 = 0;
+	fd_logger = open("/tmp/FIFO_LOGGER", O_WRONLY);
+	
 //pared inferior
 	p.x1=-7;p.y1=-5;
 	p.x2=7;p.y2=-5;

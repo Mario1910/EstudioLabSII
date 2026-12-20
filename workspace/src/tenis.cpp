@@ -47,6 +47,13 @@ void OnTimer(int value)
 	mundo.OnTimer(value);
 	glutTimerFunc(25,OnTimer,0);
 	glutPostRedisplay();
+	
+      /* //YA HECHO EN ON TIMER DEL MUNDO.CPP POR LO QUE AQUÍ NO HACE FALTA (EN UNO U EN EL OTRO .CPP)
+      if (puntos1 >= 3 || puntos2 >= 3) {
+	    exit(0);                           //cuando alguno de los jugadores llegue a 3 puntos, cierra el juego
+	}
+      */
+      
 }
 void OnKeyboardDown(unsigned char key, int x, int y)
 {
