@@ -35,5 +35,11 @@ Cada vez que un jugador falla, el oponente gana un punto.
 - En el destructor la liberación de la proyección en memoria con munmap.
 En el programa Bot (src/bot.cpp) se ha hecho la apertura del archivo existente (\tmp\datosBot) y la proyección en memoria compartida (mmap). Además se ha implementado un bucle continuo con sondeo cada 25ms que compara la coordenada y del centro de la esfera con la de la raqueta1 para actualizar accion. Por último, se ha incluído el ejecutable de bot (bot src/bot.cpp) en el CMakeLists.txt.
 
+4. Se ha dividido la aplicación en una arquitectura cliente-servidor mediante comunicación entre procesos utilizando tuberías con nombre (FIFO) y programación multihilo (pthread). Se han separado las clases originales (Mundo.h y Mundo.cpp) en MundoServidor y MundoCliente, generando los nuevos ejecutables servidor (src/servidor.cpp) y cliente (src/cliente.cpp) en el CMakeLists.txt. Se ha hecho de la siguiente forma:
+- Creación de dos tuberías con nombre (fifo_estado y fifo_teclas) mediante mkfifo en MundoServidor y apertura de sus extremos de lectura y escritura (open) en Init() siguiendo el orden correspondiente para evitar interbloqueos.
+- Envío periódico del estado del mundo desde el servidor hacia el cliente a través de fifo_estado (write) y recepción en MundoCliente (read) para su representación gráfica, manteniendo la comunicación con logger y bot.
+- Creación de un hilo secundario en MundoServidor::Init() mediante pthread_create encargado de leer de forma concurrente las acciones enviadas por el cliente a través de fifo_teclas (read), mientras el hilo principal actualiza la lógica en OnTimer().
+- Cierre de los descriptores de archivo (close) y eliminación de los ficheros FIFO del sistema (unlink) en los destructores correspondientes al finalizar la ejecución.
+
 
    
