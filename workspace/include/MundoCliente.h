@@ -1,4 +1,4 @@
-// Mundo.h: interface for the CMundo class.
+// MundoCliente.h: interface for the CMundo class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -15,6 +15,7 @@
 
 #include "Esfera.h"
 #include "Raqueta.h"
+#include "Socket.h"
 
 class CMundo  
 {
@@ -23,8 +24,7 @@ public:
 	CMundo();
 	virtual ~CMundo();
 	DatosMemCompartida *pdatos;
-	int fd_estado;
-	int fd_teclas;
+	Socket socket_cliente;
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);

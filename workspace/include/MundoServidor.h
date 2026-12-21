@@ -1,4 +1,4 @@
-// Mundo.h: interface for the CMundo class.
+// MundoServidor.h: interface for the CMundo class.
 //
 //////////////////////////////////////////////////////////////////////
 
@@ -15,6 +15,7 @@
 #include "Esfera.h"
 #include "Raqueta.h"
 #include <pthread.h>
+#include "Socket.h"
 
 
 class CMundo  
@@ -24,11 +25,11 @@ public:
 	CMundo();
 	virtual ~CMundo();
 	int fd_logger;
-	int fd_estado;
-	int fd_teclas;
 	pthread_t thid1;
 	void RecibeComandosJugador();
 	bool iniciado;
+	Socket socket_servidor;
+	Socket socket_cliente;
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);

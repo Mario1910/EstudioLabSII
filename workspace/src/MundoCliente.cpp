@@ -1,4 +1,4 @@
-// Mundo.cpp: implementation of the CMundo class.
+// MundoCliente.cpp: implementation of the CMundo class.
 //
 //////////////////////////////////////////////////////////////////////
 #include <fstream>
@@ -14,6 +14,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <iostream>
 
 
 
@@ -29,9 +30,7 @@ CMundo::CMundo()
 CMundo::~CMundo()
 {
         munmap(pdatos, sizeof(DatosMemCompartida));
-        close(fd_estado);
-        close(fd_teclas);
-        unlink("/tmp/fifo_teclas");
+        socket_cliente.Close();
 }
 
 void CMundo::InitGL()
@@ -100,7 +99,7 @@ void CMundo::OnDraw()
 	/////////////////
 	///////////
 	//		AQUI EMPIEZA MI DIBUJO
-	char cad[100];
+	char cad[100] = {0};
 	sprintf(cad,"Jugador1: %d",puntos1);
 	print(cad,10,0,1,1,1);
 	sprintf(cad,"Jugador2: %d",puntos2);
@@ -127,8 +126,8 @@ void CMundo::OnDraw()
 void CMundo::OnTimer(int value)
 {	
         
-        char cad[200];
-        read(fd_estado, cad, sizeof(cad));
+        char cad[200] = {0};
+        socket_cliente.Receive(cad, sizeof(cad));
         sscanf(cad,"%f %f %f %f %f %f %f %f %f %f %d %d", &esfera.centro.x,&esfera.centro.y, &jugador1.x1,&jugador1.y1,&jugador1.x2,&jugador1.y2, &jugador2.x1,&jugador2.y1,&jugador2.x2,&jugador2.y2, &puntos1, &puntos2); 
         
 	pdatos->esfera = esfera;
@@ -140,9 +139,9 @@ void CMundo::OnTimer(int value)
 
 void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 {
-	char cad[100];
+	char cad[100] = {0};
 	sprintf(cad, "%c", key);
-	write(fd_teclas, cad, sizeof(cad));
+	socket_cliente.Send(cad, sizeof(cad));
 	
 	/*
 	switch(key)
@@ -164,10 +163,13 @@ void CMundo::Init()
 	puntos1 = 0; 
 	puntos2 = 0;
 	
-	fd_estado = open("/tmp/fifo_estado", O_RDONLY);
+	char nombre[100] = {0};
+	std::cout << "Introduce tu nombre: ";
+	std::cin >> nombre;
 	
-	mkfifo("/tmp/fifo_teclas", 0666);
-	fd_teclas = open("/tmp/fifo_teclas", O_WRONLY);
+	char ip[] = "127.0.0.1";
+	socket_cliente.Connect(ip, 5000);
+	socket_cliente.Send(nombre, 100);
 	
 	
 //pared inferior

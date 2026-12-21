@@ -1,4 +1,4 @@
-// Mundo.cpp: implementation of the CMundo class.
+// MundoServidor.cpp: implementation of the CMundo class.
 //
 //////////////////////////////////////////////////////////////////////
 #include <fstream>
@@ -14,6 +14,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <iostream>
 
 
 
@@ -29,8 +30,8 @@ CMundo::CMundo()
 CMundo::~CMundo()
 {
   close(fd_logger);
-  unlink("/tmp/fifo_estado");
-  close(fd_teclas);
+  socket_cliente.Close();
+  socket_servidor.Close();
 }
 
 void* hilo_comandos(void* d)
@@ -44,8 +45,8 @@ void CMundo::RecibeComandosJugador()
 {
      while (1) {
             usleep(10);
-            char cad[100];
-            read(fd_teclas, cad, sizeof(cad));
+            char cad[100] = {0};
+            socket_cliente.Receive(cad, sizeof(cad));
             unsigned char key;
             sscanf(cad,"%c",&key);
             if(key=='s')jugador1.velocidad.y=-4;
@@ -121,7 +122,7 @@ void CMundo::OnDraw()
 	/////////////////
 	///////////
 	//		AQUI EMPIEZA MI DIBUJO
-	char cad[100];
+	char cad[100] = {0};
 	sprintf(cad,"Jugador1: %d",puntos1);
 	print(cad,10,0,1,1,1);
 	sprintf(cad,"Jugador2: %d",puntos2);
@@ -169,7 +170,7 @@ void CMundo::OnTimer(int value)
 		    esfera.velocidad.x=2+2*rand()/(float)RAND_MAX;
 		    esfera.velocidad.y=2+2*rand()/(float)RAND_MAX;
 		    puntos2++;
-		    char cad[200];
+		    char cad[200] = {0};
 		    sprintf(cad, "Jugador 2 marca 1 punto, lleva un total de %d puntos.\n" , puntos2);
 		    write(fd_logger, cad, strlen(cad));
 	    }
@@ -181,7 +182,7 @@ void CMundo::OnTimer(int value)
 		    esfera.velocidad.x=-2-2*rand()/(float)RAND_MAX;
 		    esfera.velocidad.y=-2-2*rand()/(float)RAND_MAX;
 		    puntos1++;
-		    char cad[200];
+		    char cad[200] = {0};
 		    sprintf(cad, "Jugador 1 marca 1 punto, lleva un total de %d puntos.\n" , puntos1);
 
 		    write(fd_logger, cad, strlen(cad));
@@ -192,9 +193,9 @@ void CMundo::OnTimer(int value)
 	    exit(0);                           //cuando alguno de los jugadores llegue a 3 puntos, cierra el juego
 	}
 	
-	char cad[200];
+	char cad[200] = {0};
         sprintf(cad,"%f %f %f %f %f %f %f %f %f %f %d %d", esfera.centro.x,esfera.centro.y,jugador1.x1,jugador1.y1,jugador1.x2,jugador1.y2,jugador2.x1,jugador2.y1,jugador2.x2,jugador2.y2, puntos1, puntos2);
-        write(fd_estado, cad, sizeof(cad));
+        socket_cliente.Send(cad, sizeof(cad));
 	
 }
 
@@ -251,11 +252,14 @@ void CMundo::Init()
 	jugador2.x1=6;jugador2.y1=-1;
 	jugador2.x2=6;jugador2.y2=1;
 	
-	unlink("/tmp/fifo_estado");
-	mkfifo("/tmp/fifo_estado", 0666);
-	fd_estado = open("/tmp/fifo_estado", O_WRONLY);
+	char ip[] = "127.0.0.1";
+	socket_servidor.InitServer(ip, 5000);
+	socket_cliente = socket_servidor.Accept();
 	
-	fd_teclas = open("/tmp/fifo_teclas", O_RDONLY);
+	char nombre[100] = {0};
+	socket_cliente.Receive(nombre, 100);
+	std::cout << "Cliente conectado: " << nombre <<std::endl;
+	
 	pthread_create(&thid1, NULL, hilo_comandos, this);
 	
 }
