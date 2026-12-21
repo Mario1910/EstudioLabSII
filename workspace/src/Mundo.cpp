@@ -11,6 +11,8 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/mman.h>
+
 
 
 //////////////////////////////////////////////////////////////////////
@@ -25,6 +27,8 @@ CMundo::CMundo()
 CMundo::~CMundo()
 {
   close(fd_logger);
+  
+  munmap(pdatos, sizeof(DatosMemCompartida));
 }
 
 void CMundo::InitGL()
@@ -158,6 +162,11 @@ void CMundo::OnTimer(int value)
 	if (puntos1 >= 3 || puntos2 >= 3) {
 	    exit(0);                           //cuando alguno de los jugadores llegue a 3 puntos, cierra el juego
 	}
+	
+	pdatos->esfera = esfera;
+	pdatos->raqueta1 = jugador1;
+	if (pdatos->accion == 1)    OnKeyboardDown ('w', 0, 0);
+	else if (pdatos->accion == -1)    OnKeyboardDown ('s', 0, 0);
 
 }
 
@@ -178,6 +187,7 @@ void CMundo::OnKeyboardDown(unsigned char key, int x, int y)
 void CMundo::Init()
 {
 	Plano p;
+	
 	puntos1 = 0; 
 	puntos2 = 0;
 	fd_logger = open("/tmp/FIFO_LOGGER", O_WRONLY);
@@ -209,4 +219,12 @@ void CMundo::Init()
 	jugador2.g=0;
 	jugador2.x1=6;jugador2.y1=-1;
 	jugador2.x2=6;jugador2.y2=1;
+	
+	
+	int fd = open("/tmp/datosBot", O_RDWR | O_CREAT | O_TRUNC, 0666);
+	ftruncate(fd, sizeof(DatosMemCompartida));
+	pdatos = (DatosMemCompartida*) mmap(NULL, sizeof(DatosMemCompartida), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	close(fd);
+	if (pdatos == MAP_FAILED) perror("mmap");
+	pdatos->accion = 0;
 }

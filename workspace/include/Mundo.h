@@ -7,6 +7,7 @@
 
 #include <vector>
 #include "Plano.h"
+#include "DatosMemCompartida.h"
 
 #if _MSC_VER > 1000
 #pragma once
@@ -22,6 +23,7 @@ public:
 	CMundo();
 	virtual ~CMundo();
 	int fd_logger;
+	DatosMemCompartida *pdatos;
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);

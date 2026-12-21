@@ -4,6 +4,7 @@
 
 #include "Plano.h"
 #include "Vector2D.h"
+#pragma once
 
 class Raqueta : public Plano  
 {

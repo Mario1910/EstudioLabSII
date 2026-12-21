@@ -27,5 +27,13 @@ Cada vez que un jugador falla, el oponente gana un punto.
 
 1. Se crean las funciones esfera mueve y raqueta mueve. Se actualiza todo el repositorio y se hace el git add, git commit, git push, git tag y git push origin.
 
-2. Se crea una rama en Git para la practica 2. Además añadimos un proceso nuevo llamado logger (logger.cpp) que recibe datos del juego tenis por una tubería FIFO e imprime un mensaje cada vez que un jugador marca un punto. Añadimos también una función en Mundo.cpp (en OnTimer) mediante la cual cuando un jugador llega a 3 puntos, el juego tenis termina. Al terminar, el núcleo cierra sus descriptores, el read del logger devuelve 0 y el logger sale del bucle, cierra y borra el FIFO. También en CMakeLists.txt añadimos el ejecutable de logger. 
+2. Se crea una rama en Git para la practica 2. Además añadimos un proceso nuevo llamado logger (logger.cpp) que recibe datos del juego tenis por una tubería FIFO e imprime un mensaje cada vez que un jugador marca un punto. Añadimos también una función en Mundo.cpp (en OnTimer) mediante la cual cuando un jugador llega a 3 puntos, el juego tenis termina. Al terminar, el núcleo cierra sus descriptores, el read del logger devuelve 0 y el logger sale del bucle, cierra y borra el FIFO. También en CMakeLists.txt añadimos el ejecutable de logger.
+
+3. Se ha implementado la comunicación entre el simulador del juego tenis y un proceso externo (Bot) utilizando memoria compartida POSIX ('mmap'). Se ha definido la clase que almacena los datos de esfera y raqueta1 para el bot en una estructura de datos compartida ('Datosmemcompartida.h'). Para la modificación del simulador (Mundo.h y Mundo.cpp) se ha procedido a:
+- Creación y proyección en memoria del fichero compartido '\tmp\datosBot' mediante open, ftruncate y mmap (con MAP_SHARED) en Mundo::Init().
+- Actualización periódica de las posiciones actuales de la esfera y la rqueta1 en memoria compartida, lectura de la accion escrito por bot y simulación de pulsación de teclas (OnKeyboardDown con 'w'y 's') en Mundo::OnTimer().
+- En el destructor la liberación de la proyección en memoria con munmap.
+En el programa Bot (src/bot.cpp) se ha hecho la apertura del archivo existente (\tmp\datosBot) y la proyección en memoria compartida (mmap). Además se ha implementado un bucle continuo con sondeo cada 25ms que compara la coordenada y del centro de la esfera con la de la raqueta1 para actualizar accion. Por último, se ha incluído el ejecutable de bot (bot src/bot.cpp) en el CMakeLists.txt.
+
+
    
