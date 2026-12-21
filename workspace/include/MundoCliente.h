@@ -22,8 +22,9 @@ public:
 	void Init();
 	CMundo();
 	virtual ~CMundo();
-	int fd_logger;
 	DatosMemCompartida *pdatos;
+	int fd_estado;
+	int fd_teclas;
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);
