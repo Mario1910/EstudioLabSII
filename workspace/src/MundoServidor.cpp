@@ -30,31 +30,77 @@ CMundo::CMundo()
 CMundo::~CMundo()
 {
   close(fd_logger);
-  socket_cliente.Close();
+  for (int i=0; i<conexiones.size(); i++) {
+  conexiones[i].Close();
+  }
   socket_servidor.Close();
+}
+
+struct DatosHilo {
+  CMundo* mundo;
+  int indice;
+};
+
+void* hilo_conexiones(void* d)
+{
+  CMundo* p = (CMundo*) d;
+  p->GestionaConexiones();
+  return NULL;
 }
 
 void* hilo_comandos(void* d)
 {
-      CMundo* p=(CMundo*) d;
-      p->RecibeComandosJugador();
-      return NULL;
+  DatosHilo* datos = (DatosHilo*) d;
+  CMundo* p = datos->mundo;
+  int indice = datos->indice;
+  delete datos;
+  p->RecibeComandosJugador(indice);
+  return NULL;
 }
 
-void CMundo::RecibeComandosJugador()
+void CMundo::GestionaConexiones()
 {
-     while (1) {
-            usleep(10);
-            char cad[100] = {0};
-            socket_cliente.Receive(cad, sizeof(cad));
-            unsigned char key;
-            sscanf(cad,"%c",&key);
-            if(key=='s')jugador1.velocidad.y=-4;
-            if(key=='w')jugador1.velocidad.y=4;
-            if(key=='l')jugador2.velocidad.y=-4;
-            if(key=='o')jugador2.velocidad.y=4;
-            if(key== ' ' || key== 13) iniciado = true;
+  while (1) {
+    Socket nuevo_cliente = socket_servidor.Accept();
+
+    char nombre[100] = {0};
+   nuevo_cliente.Receive(nombre, 100);
+
+    conexiones.push_back(nuevo_cliente);
+    nombres.push_back(std::string(nombre));
+
+    int indice = conexiones.size() - 1;
+    std::cout << "Cliente " << indice << " conectado: " << nombres[indice] << std::endl;
+
+    DatosHilo* datos = new DatosHilo;
+    datos->mundo = this;
+    datos->indice = indice;
+
+    pthread_t thid_jugador;
+    pthread_create(&thid_jugador, NULL, hilo_comandos, datos);
+  }
+}
+
+void CMundo::RecibeComandosJugador(int indice)
+{
+  while (1) {
+      char cad[100] = {0};
+      int n = conexiones[indice].Receive(cad, sizeof(cad));
+      if (n <= 0) break;
+
+      unsigned char key;
+      sscanf(cad, "%c", &key);
+
+      if (indice == 0) {
+          if (key == 's') jugador1.velocidad.y = -4;
+          if (key == 'w') jugador1.velocidad.y = 4;
       }
+    if (indice == 1) {
+        if (key == 'l') jugador2.velocidad.y = -4;
+        if (key == 'o') jugador2.velocidad.y = 4;
+    }
+    if (key == ' ' || key == 13) iniciado = true;
+  }
 }
 
 void CMundo::InitGL()
@@ -189,13 +235,17 @@ void CMundo::OnTimer(int value)
 	    }
         }
 	
-	if (puntos1 >= 3 || puntos2 >= 3) {
-	    exit(0);                           //cuando alguno de los jugadores llegue a 3 puntos, cierra el juego
-	}
 	
 	char cad[200] = {0};
         sprintf(cad,"%f %f %f %f %f %f %f %f %f %f %d %d", esfera.centro.x,esfera.centro.y,jugador1.x1,jugador1.y1,jugador1.x2,jugador1.y2,jugador2.x1,jugador2.y1,jugador2.x2,jugador2.y2, puntos1, puntos2);
-        socket_cliente.Send(cad, sizeof(cad));
+        for (int i=0; i<conexiones.size(); i++){
+            conexiones[i].Send(cad, sizeof(cad));
+        }
+        
+        
+	if (puntos1 >= 3 || puntos2 >= 3) {
+	    exit(0);                           //cuando alguno de los jugadores llegue a 3 puntos, cierra el juego
+	}
 	
 }
 
@@ -252,14 +302,10 @@ void CMundo::Init()
 	jugador2.x1=6;jugador2.y1=-1;
 	jugador2.x2=6;jugador2.y2=1;
 	
+	conexiones.reserve(10);
+	nombres.reserve(10);	
 	char ip[] = "127.0.0.1";
-	socket_servidor.InitServer(ip, 5000);
-	socket_cliente = socket_servidor.Accept();
-	
-	char nombre[100] = {0};
-	socket_cliente.Receive(nombre, 100);
-	std::cout << "Cliente conectado: " << nombre <<std::endl;
-	
-	pthread_create(&thid1, NULL, hilo_comandos, this);
+        socket_servidor.InitServer(ip, 5000);
+        pthread_create(&thid1, NULL, hilo_conexiones, this);
 	
 }

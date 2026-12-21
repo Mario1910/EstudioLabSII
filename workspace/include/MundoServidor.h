@@ -16,6 +16,8 @@
 #include "Raqueta.h"
 #include <pthread.h>
 #include "Socket.h"
+#include <string>
+#include <vector>
 
 
 class CMundo  
@@ -24,12 +26,14 @@ public:
 	void Init();
 	CMundo();
 	virtual ~CMundo();
+	bool iniciado;
 	int fd_logger;
 	pthread_t thid1;
-	void RecibeComandosJugador();
-	bool iniciado;
+	void GestionaConexiones();
+	void RecibeComandosJugador(int indice);
 	Socket socket_servidor;
-	Socket socket_cliente;
+	std::vector<Socket> conexiones;
+	std::vector<std::string> nombres;
 	
 	void InitGL();	
 	void OnKeyboardDown(unsigned char key, int x, int y);
