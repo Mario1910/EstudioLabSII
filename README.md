@@ -55,7 +55,7 @@ En el programa Bot (src/bot.cpp) se ha hecho la apertura del archivo existente (
 
 
 
-(SIEMPRE EJCUTAR LOGGER->SERVIDOR->CLIENTE->BOT)
+*/(SIEMPRE EJECUTAR LOGGER->SERVIDOR->CLIENTE->BOT)/*
 
 
 
